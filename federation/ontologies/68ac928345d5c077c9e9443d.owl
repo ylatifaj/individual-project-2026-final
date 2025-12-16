@@ -1,0 +1,390 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://www.w3.org/2002/07/owl#"
+     xml:base="http://www.w3.org/2002/07/owl"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#">
+    <Ontology/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers._id -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers._id">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/identifier"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.address -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.address">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/address"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.afm -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.afm">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/taxID"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.name -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.name">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/givenName"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.phoneNumber -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.phoneNumber">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/telephone"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.surname -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.surname">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/familyName"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases._id -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases._id">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/identifier"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.afm -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.afm">
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <propertyChainAxiom rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers.afm"/>
+        </propertyChainAxiom>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.amount -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.amount">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/description"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.date -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.date">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/orderDate"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.items -->
+
+
+    <ObjectProperty rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases.items">
+        <rdfs:subPropertyOf rdf:resource="https://schema.org/orderedItem"/>
+        <rdfs:domain>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases"/>
+                </unionOf>
+            </Class>
+        </rdfs:domain>
+        <rdfs:range>
+            <Class>
+                <unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+                </unionOf>
+            </Class>
+        </rdfs:range>
+    </ObjectProperty>
+    
+
+
+    <!-- https://schema.org/address -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/address"/>
+    
+
+
+    <!-- https://schema.org/description -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/description"/>
+    
+
+
+    <!-- https://schema.org/familyName -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/familyName"/>
+    
+
+
+    <!-- https://schema.org/givenName -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/givenName"/>
+    
+
+
+    <!-- https://schema.org/identifier -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/identifier"/>
+    
+
+
+    <!-- https://schema.org/orderDate -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/orderDate"/>
+    
+
+
+    <!-- https://schema.org/orderedItem -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/orderedItem"/>
+    
+
+
+    <!-- https://schema.org/taxID -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/taxID"/>
+    
+
+
+    <!-- https://schema.org/telephone -->
+
+
+    <ObjectProperty rdf:about="https://schema.org/telephone"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers -->
+
+
+    <Class rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#customers">
+        <rdfs:subClassOf rdf:resource="https://schema.org/Person"/>
+    </Class>
+    
+
+
+    <!-- http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases -->
+
+
+    <Class rdf:about="http://localhost:8081/databases/68ac928345d5c077c9e9443d/ontology#purchases">
+        <rdfs:subClassOf rdf:resource="https://schema.org/Order"/>
+    </Class>
+    
+
+
+    <!-- http://localhost:8081/ontologies/categories#UserDataReference -->
+
+
+    <Class rdf:about="http://localhost:8081/ontologies/categories#UserDataReference"/>
+    
+
+
+    <!-- https://schema.org/Order -->
+
+
+    <Class rdf:about="https://schema.org/Order"/>
+    
+
+
+    <!-- https://schema.org/Person -->
+
+
+    <Class rdf:about="https://schema.org/Person"/>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 5.5.0.2023-01-14T12:41:38Z) https://github.com/owlcs/owlapi/ -->
+
+
