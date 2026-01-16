@@ -14,8 +14,10 @@ import {
   Stack,
   Alert,
   AlertIcon,
+  AlertTitle,
   useColorModeValue,
-  Divider
+  Divider,
+  useToast
 } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../core/contexts/AuthContext';
@@ -23,6 +25,7 @@ import { AuthContext } from '../../../core/contexts/AuthContext';
 function SignUp() {
   const navigate = useNavigate();
   const { signup, login } = useContext(AuthContext);
+  const toast = useToast();
   
   const [name, setName] = useState('');
   const [surname, setSurname] = useState('');
@@ -31,6 +34,7 @@ function SignUp() {
   const [afm, setAfm] = useState('');
   const [role, setRole] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [generalError, setGeneralError] = useState('');
   
   const bgColor = useColorModeValue('gray.50', 'gray.900');
   const cardBg = useColorModeValue('white', 'gray.800');
@@ -108,6 +112,8 @@ function SignUp() {
   };
 
   const handleSubmit = async () => {
+    setGeneralError('');
+
     // Validate form before submitting
     if (!validateForm()) {
       // Find first empty field and focus on it
@@ -142,20 +148,36 @@ function SignUp() {
         }
       });
     } catch (error) {
-      // Check if the error is about username already existing
-      if (error.message && error.message.includes('Username already exists')) {
-        // Set the error under the username field instead of showing general error
+      const message = error?.message || 'Failed to create account. Please try again.';
+      const isUsernameConflict = error?.status === 409 || /username.*exist/i.test(message);
+
+      if (isUsernameConflict) {
         setFormErrors(prev => ({ 
           ...prev, 
           username: 'Username already exists. Please choose a different username.' 
         }));
-        return; // Don't let the error bubble up further
+        setGeneralError('Username already exists. Please choose a different username.');
+        toast({
+          title: 'Username unavailable',
+          description: 'Please choose a different username.',
+          status: 'error',
+          duration: 5000,
+          isClosable: true,
+          position: 'top'
+        });
+        return;
       }
-      
-      // For other errors, log them and potentially show a general error
+
       console.error('Signup failed:', error);
-      // You could add a general error state here if needed
-      // For now, we'll just log the error
+      setGeneralError(message);
+      toast({
+        title: 'Could not create account',
+        description: message,
+        status: 'error',
+        duration: 5000,
+        isClosable: true,
+        position: 'top'
+      });
     }
   };
 
@@ -209,6 +231,26 @@ function SignUp() {
                 Create Your Account
               </Heading>
             </Box>
+
+            {generalError && (
+              <Alert status="error" borderRadius="lg" alignItems="start">
+                <AlertIcon />
+                <Box>
+                  <AlertTitle fontSize="sm">Could not create account</AlertTitle>
+                  <Text fontSize="sm">{generalError}</Text>
+                </Box>
+              </Alert>
+            )}
+
+            {generalError && (
+              <Alert status="error" borderRadius="lg" alignItems="start">
+                <AlertIcon />
+                <Box>
+                  <AlertTitle fontSize="sm">Could not create account</AlertTitle>
+                  <Text fontSize="sm">{generalError}</Text>
+                </Box>
+              </Alert>
+            )}
             
             <VStack spacing={{ base: 3, md: 4 }} w="full">
               {/* First Row - Names */}

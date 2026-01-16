@@ -2,14 +2,16 @@ package com.database.federation.ontology;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 import org.semanticweb.owlapi.apibinding.OWLManager;
 import org.semanticweb.owlapi.model.*;
 
-import com.database.federation.database.DatabaseModel;
 import com.database.federation.userData.CategoryForData;
 import com.database.federation.userData.Entity;
 import com.database.federation.userData.EntityFilter;
@@ -23,7 +25,6 @@ import com.database.federation.utils.DatabaseForm;
 import com.database.federation.utils.Field;
 import com.database.federation.utils.FieldType;
 
-import ch.qos.logback.core.encoder.EchoEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -642,5 +643,73 @@ public class OntologyService {
 
   public List<ClassWithProperties> getSchemaClassesAndProperties() throws Exception{
     return schemaOrgOntology.getAllClassesAndProperties();
+  }
+
+  /**
+   * Returns all subclasses of schema.org Organization (including nested levels).
+   */
+  public List<String> getOrganizationSubclasses() throws Exception {
+    IRI organizationClass = IRI.create(SCHEMA_ORG_PREFIX + "Organization");
+    Set<String> classNames = new HashSet<>();
+
+    // Include the base class so callers can choose the broad category
+    classNames.add("Organization");
+    collectSubclassesRecursive(organizationClass, classNames);
+
+    return classNames.stream()
+        .sorted()
+        .collect(Collectors.toList());
+  }
+
+  private void collectSubclassesRecursive(IRI parentClass, Set<String> accumulator) throws Exception {
+    List<IRI> directSubclasses = schemaOrgOntology.getSubclasses(parentClass);
+    for (IRI subclassIri : directSubclasses) {
+      String iriString = subclassIri.toString();
+      if (!iriString.startsWith(SCHEMA_ORG_PREFIX)) {
+        continue;
+      }
+
+      String localName = iriString.substring(SCHEMA_ORG_PREFIX.length());
+      if (accumulator.add(localName)) {
+        collectSubclassesRecursive(subclassIri, accumulator);
+      }
+    }
+  }
+
+  /**
+   * Returns a tree of Organization subclasses with children and leaf info.
+   */
+  public List<Map<String, Object>> getOrganizationTree() throws Exception {
+    IRI organizationClass = IRI.create(SCHEMA_ORG_PREFIX + "Organization");
+    return buildTree(organizationClass);
+  }
+
+  private List<Map<String, Object>> buildTree(IRI parentClass) throws Exception {
+    List<Map<String, Object>> nodes = new ArrayList<>();
+    List<IRI> children = schemaOrgOntology.getSubclasses(parentClass);
+    for (IRI child : children) {
+      String iri = child.toString();
+      if (!iri.startsWith(SCHEMA_ORG_PREFIX)) continue;
+      String name = iri.substring(SCHEMA_ORG_PREFIX.length());
+      List<Map<String, Object>> childNodes = buildTree(child);
+      Map<String, Object> node = new HashMap<>();
+      node.put("name", name);
+      node.put("children", childNodes);
+      node.put("isLeaf", childNodes.isEmpty());
+      nodes.add(node);
+    }
+    return nodes;
+  }
+
+  /**
+   * Returns a flat list of descendants (including the class itself) for the given Organization subclass.
+   */
+  public List<String> getOrganizationDescendants(String className) throws Exception {
+    if (className == null || className.trim().isEmpty()) return new ArrayList<>();
+    IRI target = IRI.create(SCHEMA_ORG_PREFIX + className.trim());
+    Set<String> acc = new HashSet<>();
+    acc.add(className.trim());
+    collectSubclassesRecursive(target, acc);
+    return acc.stream().sorted().collect(Collectors.toList());
   }
 }

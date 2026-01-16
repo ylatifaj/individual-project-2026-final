@@ -158,8 +158,33 @@ export async function getClassesAndProperties() {
   });
 }
 
+export async function getOrganizationClasses() {
+  return sendRequest(BACKEND_URL + `/ontologies/organizationClasses`, {
+  });
+}
+
+export async function getOrganizationTree() {
+  return sendRequest(BACKEND_URL + `/ontologies/organizationTree`, {});
+}
+
+export async function getOrganizationDescendants(orgClass) {
+  return sendRequest(BACKEND_URL + `/ontologies/organizationDescendants?class=${encodeURIComponent(orgClass)}`, {});
+}
+
 export async function getDatabases(token) {
   return sendRequest(BACKEND_URL + `/databases`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function getDatabasesByOrganizationClass(token, organizationClass) {
+  return sendRequest(BACKEND_URL + `/databases/by-organization?class=${encodeURIComponent(organizationClass)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function getBuyData(token, organizationClass) {
+  return sendRequest(BACKEND_URL + `/databases/buy-data?class=${encodeURIComponent(organizationClass)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

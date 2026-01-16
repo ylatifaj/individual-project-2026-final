@@ -31,7 +31,7 @@ function transformToJsonOrTextPromise(response) {
 /**
  * Base request function with error handling
  */
-export async function sendRequest(url, { method = "GET", body, headers = {} }) {
+export async function sendRequest(url, { method = "GET", body, headers = {}, skipAuthRedirect = false } = {}) {
   const options = {
     method,
     headers: new Headers({ 
@@ -54,8 +54,8 @@ export async function sendRequest(url, { method = "GET", body, headers = {} }) {
           message: typeof response === "string" ? response : response?.message || "Unknown error",
         };
 
-        // Auto-redirect on authentication failure
-        if (res.status === 401) {
+        // Auto-redirect on authentication failure (skip for explicit opt-out, e.g., login)
+        if (res.status === 401 && !skipAuthRedirect) {
           localStorage.removeItem('token');
           window.location.href = '/';
         }

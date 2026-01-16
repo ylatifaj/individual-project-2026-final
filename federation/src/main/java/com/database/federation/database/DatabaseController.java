@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,6 +83,7 @@ public class DatabaseController {
       
       // STEP 2: Set controller AFM for ownership tracking
       // OWNERSHIP: Track which controller created this database
+      database.setOrganizationClass(databaseForm.getOrganizationClass());
       database.setControllerAfm(userAfm);
       
       // STEP 3: Save database to MongoDB
@@ -120,6 +124,131 @@ public class DatabaseController {
       return new ResponseEntity<>(databases, HttpStatus.OK);
     } catch (Exception e) {
       System.err.println("Failed to retrieve databases for user " + userAfm + ": " + e.getMessage());
+      return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  /**
+   * Get databases by organization class (schema.org subclass) - CONTROLLER ONLY
+   * Used for buyer-side filtering without altering mapping logic
+   */
+  @RequireRole(value = UserRole.CONTROLLER, message = "Only Data Controllers can filter databases by organization")
+  @GetMapping("/by-organization")
+  public ResponseEntity<Object> getDatabasesByOrganization(
+      @RequestParam(name = "class", required = true) String organizationClass,
+      @RequestAttribute("userAfm") String userAfm) {
+    try {
+      if (organizationClass == null || organizationClass.trim().isEmpty()) {
+        return new ResponseEntity<>("organization class is required", HttpStatus.BAD_REQUEST);
+      }
+
+      List<DatabaseModel> databases = databaseService.getDatabasesByOrganizationClass(organizationClass);
+      System.out.println("Databases filtered by organization '" + organizationClass + "' requested by " + userAfm
+          + " - found " + databases.size());
+      return new ResponseEntity<>(databases, HttpStatus.OK);
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve databases by organization for user " + userAfm + ": " + e.getMessage());
+      return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  /**
+   * Buyer view: Get user data (respecting access control) from all databases of a given organization class.
+   * This does not alter existing mapping or access control; it reuses the same pipeline as subjects,
+   * but runs across matching databases for buyer-side inspection.
+   */
+  @RequireRole(value = UserRole.CONTROLLER, message = "Only Data Controllers can view data for purchase")
+  @GetMapping("/buy-data")
+  public ResponseEntity<Object> getDataForPurchase(
+      @RequestParam(name = "class", required = true) String organizationClass,
+      @RequestAttribute("userAfm") String buyerAfm) {
+    try {
+      if (organizationClass == null || organizationClass.trim().isEmpty()) {
+        return new ResponseEntity<>("organization class is required", HttpStatus.BAD_REQUEST);
+      }
+
+      // Support comma-separated list for branch/descendant filtering
+      List<String> orgClasses = Arrays.stream(organizationClass.split(","))
+          .map(String::trim)
+          .filter(s -> !s.isEmpty())
+          .collect(Collectors.toList());
+
+      List<DatabaseModel> databases = databaseService.getDatabasesByOrganizationClasses(orgClasses);
+      List<Object> results = new ArrayList<>();
+
+      for (DatabaseModel db : databases) {
+        try {
+          List<String> databaseUsers = new ArrayList<>();
+
+          if (db.getDbType().equals("sql")) {
+            MySQLService dbService =
+                new MySQLService(db.getUrl(), db.getDbName(), "root", "root_pass");
+            databaseUsers = dbService.getAllUsers();
+          } else if (db.getDbType().equals("nosql")) {
+            MongoService dbService =
+                new MongoService(db.getUrl(), db.getDbName());
+            databaseUsers = dbService.getAllUsers();
+          }
+
+          for (String userAfm : databaseUsers) {
+            try {
+              Ontology ontology =
+                  new Ontology(
+                      OntologyService.getNewOntologyPrefix(db.getId()),
+                      "./" + db.getId() + ".owl", false);
+
+              // Same global format as subjects
+              UserDataGlobalFormat userData = ontology.getGlobalFormat();
+              userData.setCompanyName(db.getCompanyName());
+              userData.setDatabaseId(db.getId());
+
+              // Map DB data to global format
+              if (db.getDbType().equals("sql")) {
+                MySQLService dbService =
+                    new MySQLService(db.getUrl(), db.getDbName(), "root", "root_pass");
+                dbService.mapDatabaseToGlobalFormat(userData, userAfm);
+              } else if (db.getDbType().equals("nosql")) {
+                MongoService dbService =
+                    new MongoService(db.getUrl(), db.getDbName());
+                dbService.mapDatabaseToGlobalFormat(userData, userAfm);
+              }
+
+              // Apply access control (same logic as subjects)
+              ontologyService.respectAccessControl(userData, db.getId());
+
+              // Build result entry
+              Map<String, Object> userResult = new HashMap<>();
+              userResult.put("userAfm", userAfm);
+              userResult.put("databaseId", db.getId());
+              userResult.put("databaseName", db.getDbName());
+              userResult.put("companyName", db.getCompanyName());
+              userResult.put("organizationClass", db.getOrganizationClass());
+              userResult.put("userData", userData);
+
+              results.add(userResult);
+            } catch (Exception userDataError) {
+              Map<String, Object> errorResult = new HashMap<>();
+              errorResult.put("userAfm", userAfm);
+              errorResult.put("databaseId", db.getId());
+              errorResult.put("error", "Failed to extract user data: " + userDataError.getMessage());
+              errorResult.put("status", "error");
+              results.add(errorResult);
+            }
+          }
+        } catch (Exception dbError) {
+          Map<String, Object> errorInfo = new HashMap<>();
+          errorInfo.put("databaseId", db.getId());
+          errorInfo.put("error", "Failed to process database: " + dbError.getMessage());
+          errorInfo.put("status", "error");
+          results.add(errorInfo);
+        }
+      }
+
+      System.out.println("Buy-data request by " + buyerAfm + " for class '" + organizationClass + "' returned "
+          + results.size() + " user entries");
+      return new ResponseEntity<>(results, HttpStatus.OK);
+    } catch (Exception e) {
+      System.err.println("Failed to retrieve buy-data for user " + buyerAfm + ": " + e.getMessage());
       return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }

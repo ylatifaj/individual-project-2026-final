@@ -3,7 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import { Box } from '@chakra-ui/react';
 import { Navbar } from './Navbar';
 import { LoadingSpinner } from '../ui/LoadingSpinner';
-import { RequireController, RequireSubject, RequireAuth } from '../auth/ProtectedRoute';
+import { RequireController, RequireSubject, RequireAuth, PublicOnlyRoute } from '../auth/ProtectedRoute';
 import ErrorBoundary from '../ErrorBoundary';
 
 // Lazy load page components for better performance
@@ -14,6 +14,7 @@ const SignUp = React.lazy(() => import('../../../features/auth/pages/SignUp'));
 const UserData = React.lazy(() => import('../../../features/user-data/pages/UserData'));
 const AddDatabase = React.lazy(() => import('../../../features/database-management/pages/AddDatabase'));
 const ControllerDatabaseUsers = React.lazy(() => import('../../../features/database-management/pages/ControllerDatabaseUsers'));
+const BuyData = React.lazy(() => import('../../../features/database-management/pages/BuyData'));
 
 /**
  * Enhanced AppBody Component
@@ -68,17 +69,21 @@ export function AppBody() {
               <Route 
                 path="/login" 
                 element={
-                  <ErrorBoundary>
-                    <LoginModal />
-                  </ErrorBoundary>
+                  <PublicOnlyRoute>
+                    <ErrorBoundary>
+                      <LoginModal />
+                    </ErrorBoundary>
+                  </PublicOnlyRoute>
                 } 
               />
               <Route 
                 path="/signup" 
                 element={
-                  <ErrorBoundary>
-                    <SignUp />
-                  </ErrorBoundary>
+                  <PublicOnlyRoute>
+                    <ErrorBoundary>
+                      <SignUp />
+                    </ErrorBoundary>
+                  </PublicOnlyRoute>
                 } 
               />
               {/* User Data Route - SUBJECTS ONLY */}
@@ -110,6 +115,17 @@ export function AppBody() {
                   <RequireController>
                     <ErrorBoundary>
                       <ControllerDatabaseUsers />
+                    </ErrorBoundary>
+                  </RequireController>
+                } 
+              />
+              {/* Buy Data Route - CONTROLLERS ONLY */}
+              <Route 
+                path="/buy-data" 
+                element={
+                  <RequireController>
+                    <ErrorBoundary>
+                      <BuyData />
                     </ErrorBoundary>
                   </RequireController>
                 } 

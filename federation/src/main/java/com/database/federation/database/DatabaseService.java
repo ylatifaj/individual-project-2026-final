@@ -49,4 +49,38 @@ public class DatabaseService {
         .filter(db -> controllerAfm.equals(db.getControllerAfm()))
         .collect(Collectors.toList());
   }
+
+  /**
+   * Get databases by organization class (schema.org subclass)
+   * If organizationClass is null/empty, returns empty list to avoid unbounded fetch.
+   */
+  public List<DatabaseModel> getDatabasesByOrganizationClass(String organizationClass) {
+    if (organizationClass == null || organizationClass.trim().isEmpty()) {
+      return List.of();
+    }
+    String target = organizationClass.trim();
+    return repository.findAll().stream()
+        .filter(db -> target.equalsIgnoreCase(db.getOrganizationClass()))
+        .collect(Collectors.toList());
+  }
+
+  /**
+   * Get databases by a set of organization classes (case-insensitive exact match)
+   */
+  public List<DatabaseModel> getDatabasesByOrganizationClasses(List<String> organizationClasses) {
+    if (organizationClasses == null || organizationClasses.isEmpty()) {
+      return List.of();
+    }
+    List<String> normalized = organizationClasses.stream()
+        .filter(s -> s != null && !s.trim().isEmpty())
+        .map(String::trim)
+        .map(String::toLowerCase)
+        .collect(Collectors.toList());
+    if (normalized.isEmpty()) {
+      return List.of();
+    }
+    return repository.findAll().stream()
+        .filter(db -> db.getOrganizationClass() != null && normalized.contains(db.getOrganizationClass().toLowerCase()))
+        .collect(Collectors.toList());
+  }
 }

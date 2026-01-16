@@ -76,6 +76,7 @@ public class Ontology {
     public Ontology(String prefix, String url) throws Exception {
         this.prefix = prefix;
         manager = OWLManager.createOWLOntologyManager();
+        factory = manager.getOWLDataFactory();
         loadOntologyFromURL(url);
     }
 

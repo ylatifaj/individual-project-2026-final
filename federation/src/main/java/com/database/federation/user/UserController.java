@@ -1,11 +1,9 @@
 package com.database.federation.user;
 
 import java.util.List;
-import java.util.Arrays;
 import java.util.ArrayList;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -59,67 +57,47 @@ public class UserController {
    * ROLE INTEGRATION: JWT contains all role information needed for authorization
    */
   @PostMapping("/generateToken")
-  public String generateToken(@RequestBody UserModel user) {
+  public ResponseEntity<?> generateToken(@RequestBody UserModel user) {
     try {
-      // DEBUG: Log incoming credentials (never log passwords in production!)
       System.out.println("LOGIN ATTEMPT: username='" + user.getUsername() + "'");
       
-      // STEP 1: Find user in database by username
-      // DATABASE QUERY: MongoDB query to find exact username match
       UserModel userFromDb = userService.findUserByUsername(user.getUsername());
-      
-      // DEBUG: Check if user was found
       if (userFromDb == null) {
         System.err.println("USER NOT FOUND: No user with username='" + user.getUsername() + "'");
-        throw new RuntimeException("Invalid credentials");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Username not found.");
       }
       
-      System.out.println("USER FOUND: AFM=" + userFromDb.getAfm() + ", Active=" + userFromDb.isActive() + 
-                        ", Roles=" + userFromDb.getRoles());
+      if (!userFromDb.isActive()) {
+        System.err.println("ACCOUNT DISABLED: User account is not active");
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Account is disabled.");
+      }
       
-      // STEP 2: Verify password using BCrypt hashing
-      // SECURITY: Never compare plain text passwords, always use hash comparison
       System.out.println("PASSWORD CHECK: Comparing provided password with stored hash");
       if(passwordService.matchesPassword(user.getPassword(), userFromDb.getPassword())){
-        
         System.out.println("PASSWORD MATCH: Authentication successful");
         
-        // STEP 3: Check if user account is active
-        // SECURITY: Disabled accounts cannot generate tokens even with correct credentials
-        if (!userFromDb.isActive()) {
-          System.err.println("ACCOUNT DISABLED: User account is not active");
-          throw new RuntimeException("Account is disabled");
-        }
-        
-        // STEP 4: Create JWT payload with complete user context
-        // ROLE INFORMATION: Include all roles and primary role for frontend routing
         JwtObject tokenPayload = new JwtObject(
-          userFromDb.getAfm(),              // AFM for data filtering and user identification
-          userFromDb.getRoles(),            // List of roles for authorization
-          userFromDb.getPrimaryRole()       // Primary role for UI routing
+          userFromDb.getAfm(),
+          userFromDb.getRoles(),
+          userFromDb.getPrimaryRole()
         );
         
-        // STEP 5: Generate signed JWT token
-        // EXPIRATION: 10 hours (36000000 milliseconds)
-        // SECURITY: Token is cryptographically signed and cannot be tampered with
         long expirationTimeMillis = 36000000; // 10 hours
         String token = jwtUtils.generateToken(tokenPayload, expirationTimeMillis);
         
         System.out.println("TOKEN GENERATED: Successfully created JWT for user " + userFromDb.getAfm());
-        return token;
-      } else {
-        System.err.println("PASSWORD MISMATCH: Provided password does not match stored hash");
+        return ResponseEntity.ok(token);
       }
       
-      // SECURITY: Generic error message to prevent username enumeration attacks
-      throw new RuntimeException("Invalid credentials");
+      System.err.println("PASSWORD MISMATCH: Provided password does not match stored hash");
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Incorrect password.");
+      
     } catch (Exception e) {
-      // DEBUG: Log the actual error for debugging
       System.err.println("LOGIN ERROR: " + e.getMessage());
       e.printStackTrace();
       
-      // SECURITY: Don't expose internal error details to prevent information leakage
-      throw new RuntimeException("Invalid credentials");
+      return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+        .body("Authentication failed. Please try again later.");
     }
   }
 

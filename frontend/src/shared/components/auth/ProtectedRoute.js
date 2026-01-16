@@ -75,3 +75,28 @@ export function RequireAuth({ children }) {
     </ProtectedRoute>
   );
 } 
+
+/**
+ * Public-only route (redirects authenticated users away)
+ */
+export function PublicOnlyRoute({ children, redirectTo = '/home' }) {
+  const { isAuthenticated, loading } = useAuthStatus();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <LoadingSpinner
+        size="xl"
+        showMessage={true}
+        message="Verifying access..."
+        centered={true}
+      />
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to={redirectTo} state={{ from: location }} replace />;
+  }
+
+  return children;
+}

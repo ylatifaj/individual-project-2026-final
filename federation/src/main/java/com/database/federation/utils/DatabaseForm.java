@@ -12,6 +12,7 @@ public class DatabaseForm {
   private String companyName;
   private String companyId; 
   private String controllerAfm; // NEW: Tracks which controller is creating this database
+  private String organizationClass; // Optional schema.org organization subclass mapping
   private List<Collection> collections;
 
   public String getId() {
@@ -76,6 +77,14 @@ public class DatabaseForm {
 
   public void setControllerAfm(String controllerAfm) {
     this.controllerAfm = controllerAfm;
+  }
+
+  public String getOrganizationClass() {
+    return organizationClass;
+  }
+
+  public void setOrganizationClass(String organizationClass) {
+    this.organizationClass = organizationClass;
   }
 
   public List<Collection> getCollections() {

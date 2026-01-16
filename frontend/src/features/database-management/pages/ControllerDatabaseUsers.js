@@ -117,6 +117,33 @@ const ControllerDatabaseUsers = () => {
     }
   };
 
+  const getRowIdentifier = (document, fallbackIndex) => {
+    let rowId;
+    document.forEach((instance) => {
+      if (instance?.dbField && instance.dbField.endsWith('._id')) {
+        rowId = instance.value;
+      }
+    });
+    if (!rowId) {
+      document.forEach((instance) => {
+        if (instance?.field === 'identifier' && !rowId) {
+          rowId = instance.value;
+        }
+      });
+    }
+    return rowId || `Record ${fallbackIndex + 1}`;
+  };
+
+  const formatFieldValue = (value) => {
+    if (value === null || value === undefined || value === '') {
+      return 'N/A';
+    }
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
+    }
+    return String(value);
+  };
+
   // Load databases on component mount
   useEffect(() => {
     if (user && user.primaryRole === 'CONTROLLER') {
@@ -217,42 +244,50 @@ const ControllerDatabaseUsers = () => {
               </div>
             </div>
             
-            {/* Display the actual user data structure */}
             <div className="user-data-content">
               <h3>Data Collections</h3>
               {userData.userData && userData.userData.collections ? (
                 <div className="collections">
                   {userData.userData.collections.map((collection, index) => (
-                    <div key={index} className="collection">
-                      <h4>{collection.nameInDb}</h4>
+                    <div key={index} className="collection-card">
+                      <div className="collection-title">
+                        {(userData.companyName || 'Company') + ' - ' + (collection.nameInDb || 'Collection')}
+                      </div>
                       {collection.documents && collection.documents.length > 0 ? (
-                        <div className="documents">
-                          {collection.documents.map((document, docIndex) => (
-                            <div key={docIndex} className="document">
-                              {document.map((instance, instIndex) => (
-                                <div key={instIndex} className="instance">
-                                  <div className="field-header">
-                                    <span className="field-name">{instance.field}:</span>
-                                  </div>
-                                  <div className="field-content">
-                                    <span className="field-value">{instance.value || 'N/A'}</span>
-                                    <div className="access-control-info">
-                                      {instance.accessControl && (
-                                        <span className={`access-control-badge ${getAccessControlClass(instance.accessControl)}`}>
-                                          {formatAccessControl(instance.accessControl)}
-                                        </span>
-                                      )}
-                                      {instance.price !== null && instance.price !== undefined && (
-                                        <span className="price-badge">
-                                          €{instance.price.toFixed(2)}
-                                        </span>
+                        <div className="collection-body">
+                          {collection.documents.map((document, docIndex) => {
+                            const rowIdentifier = getRowIdentifier(document, docIndex);
+                            return (
+                              <div key={docIndex} className="document-card">
+                                <div className="document-header">
+                                  <span>{rowIdentifier}</span>
+                                </div>
+                                <div className="document-fields">
+                                  {document.map((instance, instIndex) => (
+                                    <div key={instIndex} className="user-data-card">
+                                      <div className="field-label">{instance.field}</div>
+                                      <div className="field-divider" />
+                                      <div className="field-value">{formatFieldValue(instance.value)}</div>
+                                      {(instance.accessControl || instance.price !== null && instance.price !== undefined) && (
+                                        <div className="field-meta">
+                                          {instance.accessControl && (
+                                            <span className={`access-control-badge ${getAccessControlClass(instance.accessControl)}`}>
+                                              {formatAccessControl(instance.accessControl)}
+                                            </span>
+                                          )}
+                                          {instance.price !== null && instance.price !== undefined && (
+                                            <span className="price-badge">
+                                              €{Number(instance.price).toFixed(2)}
+                                            </span>
+                                          )}
+                                        </div>
                                       )}
                                     </div>
-                                  </div>
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
-                          ))}
+                              </div>
+                            );
+                          })}
                         </div>
                       ) : (
                         <p>No documents found</p>

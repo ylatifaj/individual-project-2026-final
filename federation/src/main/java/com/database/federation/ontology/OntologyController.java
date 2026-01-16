@@ -2,6 +2,7 @@ package com.database.federation.ontology;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
@@ -11,10 +12,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.database.federation.configurations.Protected;
-import com.database.federation.user.UserModel;
 import com.database.federation.utils.CategoryJson;
 import com.database.federation.utils.ClassWithProperties;
 import com.database.federation.utils.AccessControlRight;
@@ -117,6 +118,48 @@ public class OntologyController {
         catch (Exception e){
             e.printStackTrace();
             System.err.println(e.getMessage());
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+  /**
+   * Get all schema.org Organization subclasses (cached in memory)
+   */
+  @GetMapping("/organizationClasses")
+  public ResponseEntity<List<String>> getOrganizationClasses() {
+    try {
+      List<String> classes = ontologyService.getOrganizationSubclasses();
+      return new ResponseEntity<>(classes, HttpStatus.OK);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  /**
+   * Get Organization subclass tree
+   */
+  @GetMapping("/organizationTree")
+  public ResponseEntity<List<Map<String, Object>>> getOrganizationTree() {
+    try {
+      List<Map<String, Object>> tree = ontologyService.getOrganizationTree();
+      return new ResponseEntity<>(tree, HttpStatus.OK);
+    } catch (Exception e) {
+      e.printStackTrace();
+      return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  /**
+   * Get Organization descendants (including the class itself)
+   */
+  @GetMapping("/organizationDescendants")
+  public ResponseEntity<List<String>> getOrganizationDescendants(@RequestParam("class") String className) {
+    try {
+      List<String> classes = ontologyService.getOrganizationDescendants(className);
+      return new ResponseEntity<>(classes, HttpStatus.OK);
+    } catch (Exception e) {
+      e.printStackTrace();
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }

@@ -32,14 +32,16 @@ import {
   InputLeftElement,
   InputRightElement,
 } from '@chakra-ui/react'
-import { FiDatabase, FiServer, FiUser, FiLock, FiPlus, FiCheck } from 'react-icons/fi';
+import { FiDatabase, FiServer, FiUser, FiLock, FiPlus, FiCheck, FiChevronRight } from 'react-icons/fi';
 
 import Collection from '../components/Collection';
 import { incorporateDatabase } from '../../../services/api';
 import { AuthContext } from '../../../core/contexts/AuthContext';
+import { EntityContext } from "../../../core/contexts/EntitiesContext";
 
 const AddDatabase = () => {
   const { token } = useContext(AuthContext);
+  const { organizationTree, organizationTreeLoading } = useContext(EntityContext);
   const [formData, setFormData] = useState({});
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,6 +52,10 @@ const AddDatabase = () => {
     
     if (!formData.companyName?.trim()) {
       newErrors.companyName = 'Company name is required';
+    }
+
+    if (!formData.organizationClass?.trim()) {
+      newErrors.organizationClass = 'Organization class is required';
     }
     
     if (!formData.url?.trim()) {
@@ -150,6 +156,26 @@ const AddDatabase = () => {
   };
 
   const renderedCollections = [];
+
+  // Flatten org tree to options with breadcrumb path for grouping
+  const flattenTree = (nodes, path = [], acc = []) => {
+    if (!nodes) return acc;
+    nodes.forEach((node) => {
+      const currentPath = [...path, node.name];
+      acc.push({
+        value: node.name,
+        label: node.name,
+        isLeaf: node.isLeaf,
+        path: currentPath
+      });
+      if (node.children && node.children.length > 0) {
+        flattenTree(node.children, currentPath, acc);
+      }
+    });
+    return acc;
+  };
+
+  const orgOptions = flattenTree(organizationTree || []);
   if (formData.collections) {
     for (let i = 0; i < formData.collections.length; i++) {
       renderedCollections.push(
@@ -212,6 +238,45 @@ const AddDatabase = () => {
                     <FormErrorMessage>{errors.companyName}</FormErrorMessage>
                   </FormControl>
                   
+                  <FormControl isRequired isInvalid={errors.organizationClass}>
+                    <FormLabel color="gray.700" fontWeight="semibold">Organization Class</FormLabel>
+                    <Select 
+                      name="organizationClass" 
+                      value={formData.organizationClass || ''}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        const opt = orgOptions.find(o => o.value === val);
+                        // enforce leaf-only selection
+                        if (opt && !opt.isLeaf) return;
+                        handleInputChange(e);
+                      }} 
+                      placeholder={organizationTreeLoading ? "Loading organization classes..." : "Select organization class"}
+                      bg="white"
+                      borderColor="gray.300"
+                      _hover={{ borderColor: "green.400" }}
+                      _focus={{ borderColor: "green.500", boxShadow: "0 0 0 1px #38a169" }}
+                      isDisabled={organizationTreeLoading}
+                    >
+                      {orgOptions?.map((opt) => (
+                        <option key={opt.value} value={opt.value} disabled={!opt.isLeaf}>
+                          {opt.path.join(' / ')}
+                        </option>
+                      ))}
+                    </Select>
+                    {formData.organizationClass && (
+                      <HStack spacing={1} mt={2} color="gray.600" fontSize="sm">
+                        {orgOptions.find(o => o.value === formData.organizationClass)?.path.map((p, i, arr) => (
+                          <React.Fragment key={`${p}-${i}`}>
+                            <Text>{p}</Text>
+                            {i < arr.length - 1 && <Icon as={FiChevronRight} />}
+                          </React.Fragment>
+                        ))}
+                      </HStack>
+                    )}
+                    <FormHelperText>Select the most specific schema.org organization subclass</FormHelperText>
+                    <FormErrorMessage>{errors.organizationClass}</FormErrorMessage>
+                  </FormControl>
+
                   <FormControl isRequired isInvalid={errors.dbType}>
                     <FormLabel color="gray.700" fontWeight="semibold">Database Type</FormLabel>
                     <Select 

@@ -17,6 +17,7 @@ public class DatabaseModel {
   private String controllerAfm;
   private String username;
   private String password;
+  private String organizationClass;
 
   public DatabaseModel() {
   }
@@ -26,6 +27,7 @@ public class DatabaseModel {
     this.dbName = form.getDbName();
     this.dbType = form.getDbType();
     this.companyName = form.getCompanyName();
+    this.organizationClass = form.getOrganizationClass();
   }
 
 
@@ -91,6 +93,14 @@ public class DatabaseModel {
 
   public void setPassword(String password) {
     this.password = password;
+  }
+
+  public String getOrganizationClass() {
+    return organizationClass;
+  }
+
+  public void setOrganizationClass(String organizationClass) {
+    this.organizationClass = organizationClass;
   }
 
 }

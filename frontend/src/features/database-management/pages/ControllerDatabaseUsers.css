@@ -223,71 +223,90 @@
   gap: 20px;
 }
 
-.collection {
+.collection-card {
   border: 1px solid #dee2e6;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 15px;
   background: #f8f9fa;
 }
 
-.collection h4 {
-  margin: 0 0 15px 0;
-  color: #495057;
-  font-size: 1.1rem;
-  border-bottom: 1px solid #dee2e6;
-  padding-bottom: 8px;
-}
-
-.documents {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.document {
+.collection-title {
+  text-align: center;
   background: white;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #e9ecef;
-}
-
-.instance {
-  padding: 12px 0;
-  border-bottom: 1px solid #f1f3f4;
-}
-
-.instance:last-child {
-  border-bottom: none;
-}
-
- .field-header {
-   margin-bottom: 8px;
- }
-
-.field-name {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+  font-size: 1.05rem;
   font-weight: 600;
   color: #495057;
-  min-width: 120px;
 }
 
+.collection-body {
+  margin-top: 15px;
+  background: white;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #dee2e6;
+}
 
+.document-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #ffffff;
+}
 
-.field-content {
+.document-card:last-child {
+  margin-bottom: 0;
+}
+
+.document-header {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #6c757d;
+  margin-bottom: 10px;
+}
+
+.document-fields {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.user-data-card {
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8f9fa;
+  min-width: 180px;
+  flex: 1 1 220px;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #6c757d;
+}
+
+.field-divider {
+  height: 1px;
+  background: #dee2e6;
+  margin: 8px 0;
 }
 
 .field-value {
-  color: #6c757d;
+  color: #495057;
+  font-size: 0.95rem;
   word-break: break-word;
-  max-width: 200px;
 }
 
-.access-control-info {
+.field-meta {
   display: flex;
   gap: 8px;
   align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
 }
 
 /* Access Control Badges */

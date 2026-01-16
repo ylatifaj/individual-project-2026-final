@@ -39,6 +39,7 @@ export function Navbar() {
   const isHomePage = location.pathname === '/home';
   const isDataPage = location.pathname === '/userdata' || location.pathname === '/database';
   const isControllerUsersPage = location.pathname === '/controller-database-users';
+  const isBuyDataPage = location.pathname === '/buy-data';
 
   const handleTitleClick = () => {
     if (isAuthenticated) {
@@ -62,6 +63,10 @@ export function Navbar() {
 
   const handleControllerUsersClick = () => {
     navigate('/controller-database-users');
+  };
+
+  const handleBuyDataClick = () => {
+    navigate('/buy-data');
   };
 
   const handleLogout = () => {
@@ -181,6 +186,36 @@ export function Navbar() {
                   fontWeight="500"
                 >
                   View Users
+                </Button>
+              )}
+
+              {/* Buy Data - CONTROLLERS ONLY */}
+              {isController && (
+                <Button
+                  variant={isBuyDataPage ? "outline" : "ghost"}
+                  color={textColor}
+                  borderColor={isBuyDataPage ? textColor : "transparent"}
+                  fontFamily="'Inter', 'Roboto', sans-serif"
+                  size={{ base: "sm", md: "md" }}
+                  onClick={handleBuyDataClick}
+                  _hover={{
+                    bg: hoverBg,
+                    borderColor: textColor
+                  }}
+                  _active={{
+                    bg: hoverBg
+                  }}
+                  _focus={{
+                    boxShadow: "none",
+                    outline: "none"
+                  }}
+                  _focusVisible={{
+                    boxShadow: "none",
+                    outline: "none"
+                  }}
+                  fontWeight="500"
+                >
+                  Buy Data
                 </Button>
               )}
 

@@ -28,7 +28,8 @@ export async function loginRequest({ username, password }) {
       body: { 
         username: username.trim(), 
         password: password.trim() 
-      }
+      },
+      skipAuthRedirect: true
     });
 
     if (!token || typeof token !== 'string') {
@@ -39,16 +40,32 @@ export async function loginRequest({ username, password }) {
   } catch (error) {
     console.error('Login request failed:', error);
     
-    // Provide user-friendly error messages
-    if (error.status === 401) {
-      throw new Error('Invalid credentials. Please check your username and password.');
-    } else if (error.status === 400) {
+    const status = error.status;
+    const serverMessage = (error.message || '').trim();
+
+    // Prefer the backend message when present
+    if (serverMessage) {
+      throw new Error(serverMessage);
+    }
+
+    // Fallbacks by status
+    if (status == null) {
+      throw new Error('Login failed. Please try again.');
+    }
+    if (status === 401 || status === 403) {
+      throw new Error('Invalid username or password.');
+    }
+    if (status === 404) {
+      throw new Error('Username not found.');
+    }
+    if (status === 400) {
       throw new Error('Invalid request. Please check your input.');
-    } else if (error.status >= 500) {
+    }
+    if (status >= 500) {
       throw new Error('Server error. Please try again later.');
     }
     
-    throw new Error(error.message || 'Login failed. Please try again.');
+    throw new Error('Login failed. Please try again.');
   }
 }
 
@@ -109,13 +126,19 @@ export const signupRequest = async (userData) => {
     
     // Provide user-friendly error messages
     if (error.status === 409) {
-      throw new Error('Username already exists. Please choose a different username.');
+      const err = new Error('Username already exists. Please choose a different username.');
+      err.status = 409;
+      throw err;
     } else if (error.status === 400) {
-      throw new Error(error.response?.message || 'Please check your information and try again');
+      const err = new Error(error.response?.message || 'Please check your information and try again');
+      err.status = 400;
+      throw err;
     } else if (error.message.includes('AFM') || error.message.includes('role') || error.message.includes('Password')) {
       throw new Error(error.message);
     } else {
-      throw new Error('Failed to create account. Please try again later.');
+      const err = new Error('Failed to create account. Please try again later.');
+      err.status = error.status;
+      throw err;
     }
   }
 };
